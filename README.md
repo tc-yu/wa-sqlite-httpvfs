@@ -31,6 +31,10 @@ pnpm add rhashimoto/wa-sqlite#v1.2.0
 pnpm add tc-yu/wa-sqlite-httpvfs
 ```
 
+### Custom wa-sqlite build
+
+The sqlite3 bundled by standard `wa-sqlite` does not come with some modules. Refer to [rhashimoto/sqwab](https://github.com/rhashimoto/sqwab) written by the author on creating a custom build. e.g. the `wa-sqlite` used in `devDependencies` is a custom build with FTS5 enabled.
+
 ## Usage
 
 ## API Reference
@@ -45,4 +49,4 @@ pnpm prepare_db <path-to-db-file>
 
 ## License
 
-This project is licensed under the BSD License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the BSD License - see [LICENSE](LICENSE) file for details.
