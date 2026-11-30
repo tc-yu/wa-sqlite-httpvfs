@@ -19,7 +19,6 @@ export interface ChunkedDbConfig {
   serverMode: "chunked";
   suffixLength: number;
   urlPrefix: string; // Use urlPrefix instead of full url
-  url: string;
 }
 
 export interface FullDbConfig {
@@ -50,7 +49,6 @@ export class HttpRangeVFS extends FacadeVFS {
   ) {
     super(name, module);
     this.#blockProvider = blockProvider;
-    // this.#dbConfig = dbConfig;
   }
 
   async close() {
@@ -90,13 +88,17 @@ export class HttpRangeVFS extends FacadeVFS {
       return SQLite.SQLITE_IOERR_SHORT_READ;
     }
 
-    const buffer = await this.#blockProvider.getBlock(
-      iOffset,
-      pData.byteLength,
-    );
+    try {
+      const buffer = await this.#blockProvider.getBlock(
+        iOffset,
+        pData.byteLength,
+      );
 
-    pData.set(buffer);
-
+      pData.set(buffer);
+    } catch (error) {
+      console.error("Network error during xRead:", error);
+      return SQLite.SQLITE_IOERR_READ;
+    }
     return SQLite.SQLITE_OK;
 
     // const availableBytes = Math.min(pData.byteLength, fileSize - iOffset);
