@@ -38,10 +38,8 @@ export class SimpleBlockProvider implements BlockProvider {
   }
 
   static async create(dbConfig: DbConfig): Promise<SimpleBlockProvider> {
-    // console.log(dbConfig)
-
     if (dbConfig.serverMode === "full") {
-      const url = new URL(dbConfig.url);
+      const url = dbConfig.url;
       const httpLayer = await FullDbHttpLayer.create(url);
       return new SimpleBlockProvider(httpLayer);
     } else {

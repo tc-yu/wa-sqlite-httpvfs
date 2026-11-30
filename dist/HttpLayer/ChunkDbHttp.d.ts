@@ -18,7 +18,7 @@ export declare class ChunkDbHttpLayer extends BaseHttpLayer {
     #private;
     get fileSize(): number;
     get pageSize(): number;
-    constructor(dbConfig: ChunkedDbConfig);
+    constructor(dbConfig: ChunkedDbConfig, urlPrefix: string);
     static create(dbConfig: ChunkedDbConfig): Promise<ChunkDbHttpLayer>;
     checkDB(url: URL): Promise<void>;
     openDb(): Promise<Uint8Array>;

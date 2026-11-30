@@ -19,7 +19,7 @@ export declare class FullDbHttpLayer extends BaseHttpLayer {
     get fileSize(): number;
     get pageSize(): number;
     constructor(url: URL);
-    static create(url: URL): Promise<FullDbHttpLayer>;
+    static create(url: string): Promise<FullDbHttpLayer>;
     checkDB(url: URL): Promise<void>;
     openDb(): Promise<Uint8Array>;
     getPage(pageNumber: number): Promise<Uint8Array>;

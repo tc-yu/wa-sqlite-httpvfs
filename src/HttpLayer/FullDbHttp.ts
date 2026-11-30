@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: BSD-3-Clause AND Apache-2.0
  */
 
-import { BaseHttpLayer } from "./BaseHttp.ts";
+import { BaseHttpLayer, normalizeUrl } from "./BaseHttp.ts";
 
 export class FullDbHttpLayer extends BaseHttpLayer {
   #_fileSize?: number;
@@ -41,9 +41,11 @@ export class FullDbHttpLayer extends BaseHttpLayer {
     this.url = url;
   }
 
-  static async create(url: URL): Promise<FullDbHttpLayer> {
-    const httpLayer = new FullDbHttpLayer(url);
-    await httpLayer.checkDB(url);
+  static async create(url: string): Promise<FullDbHttpLayer> {
+    const normUrl = normalizeUrl(url);
+
+    const httpLayer = new FullDbHttpLayer(normUrl);
+    await httpLayer.checkDB(normUrl);
     return httpLayer;
   }
 

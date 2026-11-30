@@ -14,13 +14,14 @@
  */
 
 import type { ChunkedDbConfig } from "../HttpRangeVFS.ts";
-import { BaseHttpLayer } from "./BaseHttp.ts";
+import { BaseHttpLayer, normalizeUrl } from "./BaseHttp.ts";
 
 export class ChunkDbHttpLayer extends BaseHttpLayer {
   #_fileSize?: number;
   #_pageSize?: number;
   // url: URL;
   #dbConfig: ChunkedDbConfig;
+  #urlPrefix: string;
 
   get fileSize(): number {
     if (this.#_fileSize === undefined) {
@@ -38,16 +39,21 @@ export class ChunkDbHttpLayer extends BaseHttpLayer {
     return this.#_pageSize as number;
   }
 
-  constructor(dbConfig: ChunkedDbConfig) {
+  constructor(dbConfig: ChunkedDbConfig, urlPrefix: string) {
     super();
     this.#dbConfig = dbConfig;
+    this.#urlPrefix = urlPrefix;
   }
 
   static async create(dbConfig: ChunkedDbConfig): Promise<ChunkDbHttpLayer> {
-    const httpLayer = new ChunkDbHttpLayer(dbConfig);
+    // Note that url with trailing dot is valid URL and appropriate suffix will be appended
+    // by other class methods
+    const urlPrefix = normalizeUrl(dbConfig.urlPrefix).href;
+
+    const httpLayer = new ChunkDbHttpLayer(dbConfig, urlPrefix);
 
     const firstBlockUrl = new URL(
-      `${dbConfig.urlPrefix}${"0".repeat(dbConfig.suffixLength)}`,
+      `${urlPrefix}${"0".repeat(dbConfig.suffixLength)}`,
     );
 
     await httpLayer.checkDB(firstBlockUrl);
@@ -79,7 +85,7 @@ export class ChunkDbHttpLayer extends BaseHttpLayer {
 
   async openDb(): Promise<Uint8Array> {
     const url = new URL(
-      `${this.#dbConfig.urlPrefix}${"0".repeat(this.#dbConfig.suffixLength)}`,
+      `${this.#urlPrefix}${"0".repeat(this.#dbConfig.suffixLength)}`,
     );
 
     const response = await fetch(url, {
@@ -125,7 +131,7 @@ export class ChunkDbHttpLayer extends BaseHttpLayer {
       "0",
     );
 
-    return new URL(`${this.#dbConfig.urlPrefix}${chunkString}`);
+    return new URL(`${this.#urlPrefix}${chunkString}`);
   }
 
   async getPage(pageNumber: number): Promise<Uint8Array> {
