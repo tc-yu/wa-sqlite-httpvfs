@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: BSD-3-Clause AND MIT
  */
 import { FacadeVFS } from "wa-sqlite/src/FacadeVFS.js";
-import { SimpleBlockProvider } from "./BlockLayer";
+import { SimpleBlockProvider, SimpleChunkBlockProvider } from "./BlockLayer";
 export interface ChunkedDbConfig {
     serverChunkSize: number;
     serverMode: "chunked";
@@ -25,7 +25,7 @@ export declare class HttpRangeVFS extends FacadeVFS {
     #private;
     mapIdToFile: Map<number, any>;
     static create(name: string, module: object, dbConfig: DbConfig): Promise<HttpRangeVFS>;
-    constructor(name: string, module: object, blockProvider: SimpleBlockProvider);
+    constructor(name: string, module: object, blockProvider: SimpleBlockProvider | SimpleChunkBlockProvider);
     close(): Promise<void>;
     jOpen(_filename: string | null, _pFile: number, flags: number, pOutFlags: DataView): Promise<number>;
     jClose(_pFile: number): Promise<number>;

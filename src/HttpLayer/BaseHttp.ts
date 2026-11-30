@@ -9,7 +9,7 @@ export function normalizeUrl(
   input: string,
   base = globalThis.location?.origin,
 ): URL {
-  if (!input.trim()) {
+  if (!input || !input.trim()) {
     throw new Error("URL input must not be empty.");
   }
 

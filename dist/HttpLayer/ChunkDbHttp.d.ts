@@ -23,5 +23,8 @@ export declare class ChunkDbHttpLayer extends BaseHttpLayer {
     checkDB(url: URL): Promise<void>;
     openDb(): Promise<Uint8Array>;
     computeUrl(pageNumber: number): URL;
-    getPage(pageNumber: number): Promise<Uint8Array>;
+    getPage(pageNumber: number, pages?: number): Promise<{
+        buffer: Uint8Array;
+        totalPages: number;
+    }>;
 }

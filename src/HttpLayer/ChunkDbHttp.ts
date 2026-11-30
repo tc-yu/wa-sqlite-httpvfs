@@ -134,10 +134,22 @@ export class ChunkDbHttpLayer extends BaseHttpLayer {
     return new URL(`${this.#urlPrefix}${chunkString}`);
   }
 
-  async getPage(pageNumber: number): Promise<Uint8Array> {
+  async getPage(
+    pageNumber: number,
+    pages: number = 1,
+  ): Promise<{ buffer: Uint8Array; totalPages: number }> {
     const iOffset =
       (pageNumber * this.pageSize) % this.#dbConfig.serverChunkSize;
-    const endOffset = iOffset + this.pageSize - 1;
+
+    let endOffset = this.#dbConfig.serverChunkSize - 1;
+    let totalPages = pages;
+    if (iOffset + pages * this.pageSize >= this.#dbConfig.serverChunkSize) {
+      totalPages = (this.#dbConfig.serverChunkSize - iOffset) / this.pageSize;
+    } else {
+      endOffset = iOffset + pages * this.pageSize - 1;
+    }
+
+    console.log(iOffset, endOffset);
 
     const response = await fetch(this.computeUrl(pageNumber), {
       headers: {
@@ -146,7 +158,7 @@ export class ChunkDbHttpLayer extends BaseHttpLayer {
     });
 
     const buffer = await response.arrayBuffer();
-    const bytes = new Uint8Array(buffer, 0, this.pageSize);
-    return bytes;
+    const bytes = new Uint8Array(buffer, 0, this.pageSize * totalPages);
+    return { buffer: bytes, totalPages: totalPages };
   }
 }

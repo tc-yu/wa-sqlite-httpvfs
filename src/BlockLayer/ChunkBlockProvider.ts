@@ -1,80 +1,110 @@
-// import type { DbConfig } from "../HttpRangeVFS.ts";
-// import { LRUCache } from "lru-cache";
-// import { ChunkDbHttpLayer } from "../HttpLayer";
-// import type { BlockProvider } from "./index.ts";
+import type { ChunkedDbConfig } from "../HttpRangeVFS.ts";
+import type { BlockProvider } from "./BaseBlockProvider.ts";
+import { LRUCache } from "lru-cache";
+import { ChunkDbHttpLayer, FullDbHttpLayer } from "../HttpLayer";
 
-// export class ChunkBlockProvider implements BlockProvider {
-//   #cache: LRUCache<number, Uint8Array>;
-//   #httpLayer: ChunkDbHttpLayer;
-//   constructor(httpLayer: ChunkDbHttpLayer) {
-//     const options = {
-//       max: 500,
+// const MAX_PREDICTIVE_READ_SPEED = 3;
 
-//       // for use with tracking overall storage size
-//       // maxSize: 5000,
-//       // sizeCalculation: (value, key: string) => {
-//       //   return 1;
-//       // },
+export class SimpleChunkBlockProvider implements BlockProvider {
+  #cache: LRUCache<number, Uint8Array>;
+  #predictiveReadHead: LRUCache<number, number>;
 
-//       // how long to live in ms
-//       ttl: 1000 * 60 * 5,
+  #httpLayer: ChunkDbHttpLayer;
+  constructor(httpLayer: ChunkDbHttpLayer) {
+    const options = {
+      max: 500,
 
-//       // return stale items before removing from cache?
-//       allowStale: false,
-//       updateAgeOnGet: true,
-//       updateAgeOnHas: false,
-//     };
+      // for use with tracking overall storage size
+      // maxSize: 5000,
+      // sizeCalculation: (value, key: string) => {
+      //   return 1;
+      // },
 
-//     this.#cache = new LRUCache(options);
-//     this.#httpLayer = httpLayer;
-//   }
+      // how long to live in ms
+      ttl: 1000 * 60 * 5,
 
-//   static async create(dbConfig: DbConfig): Promise<ChunkBlockProvider> {
-//     // console.log(dbConfig)
+      // return stale items before removing from cache?
+      allowStale: false,
+      updateAgeOnGet: true,
+      updateAgeOnHas: false,
+    };
 
-//     const url = new URL(dbConfig.url);
-//     const httpLayer = await ChunkDbHttpLayer.create(url);
+    this.#cache = new LRUCache(options);
+    this.#predictiveReadHead = new LRUCache({
+      max: 3,
+      ttl: 1000 * 60 * 5,
+    });
 
-//     return new ChunkBlockProvider(httpLayer);
-//   }
+    this.#httpLayer = httpLayer;
+  }
 
-//   get fileSize(): number {
-//     return this.#httpLayer.fileSize;
-//   }
+  static async create(
+    dbConfig: ChunkedDbConfig,
+  ): Promise<SimpleChunkBlockProvider> {
+    const httpLayer = await ChunkDbHttpLayer.create(dbConfig);
+    return new SimpleChunkBlockProvider(httpLayer);
+  }
 
-//   get pageSize(): number {
-//     return this.#httpLayer.pageSize;
-//   }
+  get fileSize(): number {
+    return this.#httpLayer.fileSize;
+  }
 
-//   async openDb(): Promise<void> {
-//     await this.#httpLayer.openDb();
-//   }
+  get pageSize(): number {
+    return this.#httpLayer.pageSize;
+  }
 
-//   async getBlock(iOffset: number, byteLength: number): Promise<Uint8Array> {
-//     // console.log(`iOffset: ${iOffset}, byteLength: ${byteLength}`);
+  async openDb(): Promise<void> {
+    await this.#httpLayer.openDb();
+  }
 
-//     // Sometimes SQLite tries to read partial page
-//     const pageNumber = Math.floor(iOffset / this.pageSize);
-//     const blockOffset = iOffset % this.pageSize;
+  async getBlock(iOffset: number, byteLength: number): Promise<Uint8Array> {
+    // console.log(`iOffset: ${iOffset}, byteLength: ${byteLength}`);
 
-//     // console.log(`pageNumber: ${pageNumber}, blockOffset: ${blockOffset}`);
+    // Sometimes SQLite tries to read partial page
+    const pageNumber = Math.floor(iOffset / this.pageSize);
+    const blockOffset = iOffset % this.pageSize;
 
-//     const cachedBuffer = this.#cache.get(pageNumber);
-//     if (cachedBuffer !== undefined) {
-//       // console.log("Cache hit");
-//       // console.log(cachedBuffer.subarray(iOffset, blockOffset + byteLength));
+    // console.log(`pageNumber: ${pageNumber}, blockOffset: ${blockOffset}`);
 
-//       return cachedBuffer.subarray(blockOffset, blockOffset + byteLength);
-//     } else {
-//       // Always fetch and cache full page and return approach slice when needed
-//       const fetchedBuffer = await this.#httpLayer.getPage(pageNumber);
-//       this.#cache.set(pageNumber, fetchedBuffer);
+    const cachedBuffer = this.#cache.get(pageNumber);
+    if (cachedBuffer !== undefined) {
+      return cachedBuffer.subarray(blockOffset, blockOffset + byteLength);
+    } else {
+      const cachedPredictiveFetchSpeed =
+        this.#predictiveReadHead.get(pageNumber);
 
-//       if (byteLength === this.pageSize) {
-//         return fetchedBuffer;
-//       } else {
-//         return fetchedBuffer.subarray(iOffset, blockOffset + byteLength);
-//       }
-//     }
-//   }
-// }
+      const predictiveFetchSpeed: number =
+        cachedPredictiveFetchSpeed !== undefined
+          ? cachedPredictiveFetchSpeed
+          : 0;
+
+      let predictiveFetchPageCount = 1;
+
+      if (predictiveFetchSpeed !== undefined && predictiveFetchSpeed < 3) {
+        predictiveFetchPageCount = Math.pow(2, predictiveFetchSpeed);
+      }
+
+      console.log(this.#predictiveReadHead.get(pageNumber));
+
+      // Always fetch and cache full page and return approach slice when needed
+      const { buffer: fetchedBuffer, totalPages: totalPages } =
+        await this.#httpLayer.getPage(pageNumber, predictiveFetchPageCount);
+
+      if (totalPages === predictiveFetchPageCount) {
+        this.#predictiveReadHead.set(
+          pageNumber + totalPages + 1,
+          predictiveFetchSpeed + 1,
+        );
+      }
+
+      for (let i = 0; i < totalPages; i++) {
+        this.#cache.set(
+          pageNumber + i,
+          fetchedBuffer.subarray(this.pageSize * i, this.pageSize * (i + 1)),
+        );
+      }
+
+      return fetchedBuffer.subarray(blockOffset, blockOffset + byteLength);
+    }
+  }
+}

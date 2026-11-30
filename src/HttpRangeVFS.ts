@@ -12,7 +12,7 @@
 import { FacadeVFS } from "wa-sqlite/src/FacadeVFS.js";
 import * as SQLite from "wa-sqlite";
 
-import { SimpleBlockProvider } from "./BlockLayer";
+import { SimpleBlockProvider, SimpleChunkBlockProvider } from "./BlockLayer";
 
 export interface ChunkedDbConfig {
   serverChunkSize: number;
@@ -33,19 +33,22 @@ export class HttpRangeVFS extends FacadeVFS {
   mapIdToFile: Map<number, any> = new Map();
 
   static async create(name: string, module: object, dbConfig: DbConfig) {
-    const blockProvider = await SimpleBlockProvider.create(dbConfig);
+    const blockProvider =
+      dbConfig.serverMode === "full"
+        ? await SimpleBlockProvider.create(dbConfig)
+        : await SimpleChunkBlockProvider.create(dbConfig);
 
     const vfs = new HttpRangeVFS(name, module, blockProvider);
     await vfs.isReady();
     return vfs;
   }
 
-  #blockProvider: SimpleBlockProvider;
+  #blockProvider: SimpleBlockProvider | SimpleChunkBlockProvider;
 
   constructor(
     name: string,
     module: object,
-    blockProvider: SimpleBlockProvider,
+    blockProvider: SimpleBlockProvider | SimpleChunkBlockProvider,
   ) {
     super(name, module);
     this.#blockProvider = blockProvider;
@@ -93,6 +96,8 @@ export class HttpRangeVFS extends FacadeVFS {
         iOffset,
         pData.byteLength,
       );
+
+      console.log(buffer)
 
       pData.set(buffer);
     } catch (error) {
