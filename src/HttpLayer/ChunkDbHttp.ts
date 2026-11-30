@@ -19,6 +19,7 @@ import { BaseHttpLayer, normalizeUrl } from "./BaseHttp.ts";
 export class ChunkDbHttpLayer extends BaseHttpLayer {
   #_fileSize?: number;
   #_pageSize?: number;
+  #_totalDbPages?: number;
   // url: URL;
   #dbConfig: ChunkedDbConfig;
   #urlPrefix: string;
@@ -37,6 +38,14 @@ export class ChunkDbHttpLayer extends BaseHttpLayer {
     }
 
     return this.#_pageSize as number;
+  }
+
+  get totalDbPages(): number {
+    if (this.#_totalDbPages === undefined) {
+      throw new Error("Total DB pages not properly discoverd");
+    }
+
+    return this.#_totalDbPages as number;
   }
 
   constructor(dbConfig: ChunkedDbConfig, urlPrefix: string) {
@@ -104,6 +113,7 @@ export class ChunkDbHttpLayer extends BaseHttpLayer {
     const totalPages =
       (bytes[28] << 24) | (bytes[29] << 16) | (bytes[30] << 8) | bytes[31];
 
+    this.#_totalDbPages = totalPages;
     this.#_fileSize = totalPages * rawPageSize;
 
     if (totalPages === 0) {
@@ -141,14 +151,23 @@ export class ChunkDbHttpLayer extends BaseHttpLayer {
     const iOffset =
       (pageNumber * this.pageSize) % this.#dbConfig.serverChunkSize;
 
-    let endOffset = this.#dbConfig.serverChunkSize - 1;
-    let totalPages = pages;
-    if (iOffset + pages * this.pageSize >= this.#dbConfig.serverChunkSize) {
-      totalPages = (this.#dbConfig.serverChunkSize - iOffset) / this.pageSize;
-    } else {
-      endOffset = iOffset + pages * this.pageSize - 1;
-    }
+    // let endOffset = this.#dbConfig.serverChunkSize - 1;
+    // let totalPages = Math.min(pages, this.totalDbPages - pageNumber);
 
+    // if (iOffset + pages * this.pageSize >= this.#dbConfig.serverChunkSize) {
+    //   totalPages = (this.#dbConfig.serverChunkSize - iOffset) / this.pageSize;
+    // } else {
+    //   endOffset = iOffset + pages * this.pageSize - 1;
+    // }
+    const pagesLeftInChunk =
+      (this.#dbConfig.serverChunkSize - iOffset) / this.pageSize;
+    const totalPages = Math.min(
+      pages,
+      this.totalDbPages - pageNumber,
+      pagesLeftInChunk,
+    );
+
+    const endOffset = iOffset + totalPages * this.pageSize - 1;
     console.log(iOffset, endOffset);
 
     const response = await fetch(this.computeUrl(pageNumber), {

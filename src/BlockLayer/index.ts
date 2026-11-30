@@ -1,6 +1,8 @@
-import type { DbConfig } from "../HttpRangeVFS.ts";
+import type { FullDbConfig } from "../HttpRangeVFS.ts";
 import { LRUCache } from "lru-cache";
 import { ChunkDbHttpLayer, FullDbHttpLayer } from "../HttpLayer";
+
+export { SimpleChunkBlockProvider } from "./ChunkBlockProvider.ts";
 
 /**
  * Middle layer to receive block read request from VFS and create http
@@ -13,8 +15,9 @@ export interface BlockProvider {
 
 export class SimpleBlockProvider implements BlockProvider {
   #cache: LRUCache<number, Uint8Array>;
-  #httpLayer: FullDbHttpLayer | ChunkDbHttpLayer;
-  constructor(httpLayer: FullDbHttpLayer | ChunkDbHttpLayer) {
+
+  #httpLayer: FullDbHttpLayer;
+  constructor(httpLayer: FullDbHttpLayer) {
     const options = {
       max: 500,
 
@@ -34,18 +37,17 @@ export class SimpleBlockProvider implements BlockProvider {
     };
 
     this.#cache = new LRUCache(options);
+    // this.#predictiveReadHead = new LRUCache({
+    //   max: 3,
+    //   ttl: 1000 * 60 * 5,
+    // });
     this.#httpLayer = httpLayer;
   }
 
-  static async create(dbConfig: DbConfig): Promise<SimpleBlockProvider> {
-    if (dbConfig.serverMode === "full") {
-      const url = dbConfig.url;
-      const httpLayer = await FullDbHttpLayer.create(url);
-      return new SimpleBlockProvider(httpLayer);
-    } else {
-      const httpLayer = await ChunkDbHttpLayer.create(dbConfig);
-      return new SimpleBlockProvider(httpLayer);
-    }
+  static async create(dbConfig: FullDbConfig): Promise<SimpleBlockProvider> {
+    const url = dbConfig.url;
+    const httpLayer = await FullDbHttpLayer.create(url);
+    return new SimpleBlockProvider(httpLayer);
   }
 
   get fileSize(): number {

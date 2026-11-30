@@ -97,8 +97,6 @@ export class HttpRangeVFS extends FacadeVFS {
         pData.byteLength,
       );
 
-      console.log(buffer)
-
       pData.set(buffer);
     } catch (error) {
       console.error("Network error during xRead:", error);

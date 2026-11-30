@@ -3,7 +3,7 @@ import type { BlockProvider } from "./BaseBlockProvider.ts";
 import { LRUCache } from "lru-cache";
 import { ChunkDbHttpLayer, FullDbHttpLayer } from "../HttpLayer";
 
-// const MAX_PREDICTIVE_READ_SPEED = 3;
+const MAX_PREDICTIVE_READ_SPEED = 3;
 
 export class SimpleChunkBlockProvider implements BlockProvider {
   #cache: LRUCache<number, Uint8Array>;
@@ -72,30 +72,31 @@ export class SimpleChunkBlockProvider implements BlockProvider {
     } else {
       const cachedPredictiveFetchSpeed =
         this.#predictiveReadHead.get(pageNumber);
+      console.log(cachedPredictiveFetchSpeed);
 
       const predictiveFetchSpeed: number =
         cachedPredictiveFetchSpeed !== undefined
-          ? cachedPredictiveFetchSpeed
+          ? Math.min(cachedPredictiveFetchSpeed, MAX_PREDICTIVE_READ_SPEED - 1)
           : 0;
 
-      let predictiveFetchPageCount = 1;
-
-      if (predictiveFetchSpeed !== undefined && predictiveFetchSpeed < 3) {
-        predictiveFetchPageCount = Math.pow(2, predictiveFetchSpeed);
-      }
-
-      console.log(this.#predictiveReadHead.get(pageNumber));
+      const predictiveFetchPageCount = Math.pow(2, predictiveFetchSpeed);
 
       // Always fetch and cache full page and return approach slice when needed
       const { buffer: fetchedBuffer, totalPages: totalPages } =
         await this.#httpLayer.getPage(pageNumber, predictiveFetchPageCount);
 
+      console.log(
+        `This page: ${pageNumber}, Next page: ${pageNumber + totalPages}`,
+      );
+
       if (totalPages === predictiveFetchPageCount) {
         this.#predictiveReadHead.set(
-          pageNumber + totalPages + 1,
-          predictiveFetchSpeed + 1,
+          pageNumber + totalPages,
+          Math.min(MAX_PREDICTIVE_READ_SPEED - 1, predictiveFetchSpeed + 1),
         );
       }
+
+      console.log(this.#predictiveReadHead.get(pageNumber + totalPages));
 
       for (let i = 0; i < totalPages; i++) {
         this.#cache.set(
