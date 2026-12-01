@@ -1,8 +1,8 @@
 // import SQLiteESMFactory from "../../vendor/wa-sqlite/dist/wa-sqlite-async.mjs";
 import SQLiteESMFactory from "wa-sqlite/dist/wa-sqlite-async.mjs";
 import * as SQLite from "wa-sqlite";
-// import { HttpRangeVFS } from "../../dist";
-import { HttpRangeVFS } from "../../dist/";
+import { HttpRangeVFS } from "../../src/HttpRangeVFS.ts";
+// import { HttpRangeVFS } from "../../dist/";
 let sqlite3: SQLiteAPI;
 let db: number;
 
@@ -17,7 +17,7 @@ async function init() {
   //   urlPrefix: "http://localhost:5173/db_chunks/test-1gb-copy.db.",
   // });
   const vfs = await HttpRangeVFS.create("http_range_vfs", module, {
-    serverChunkSize: 33554432,
+    serverChunkSize: 41943040,
     serverMode: "chunked",
     suffixLength: 3,
     urlPrefix: "/db_chunks/test-1gb-copy.db.",

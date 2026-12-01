@@ -16,8 +16,6 @@ import type { ChunkedDbConfig } from "../HttpRangeVFS.ts";
 import { BaseHttpLayer } from "./BaseHttp.ts";
 export declare class ChunkDbHttpLayer extends BaseHttpLayer {
     #private;
-    get fileSize(): number;
-    get pageSize(): number;
     constructor(dbConfig: ChunkedDbConfig, urlPrefix: string);
     static create(dbConfig: ChunkedDbConfig): Promise<ChunkDbHttpLayer>;
     checkDB(url: URL): Promise<void>;

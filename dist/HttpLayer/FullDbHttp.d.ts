@@ -14,13 +14,10 @@
  */
 import { BaseHttpLayer } from "./BaseHttp.ts";
 export declare class FullDbHttpLayer extends BaseHttpLayer {
-    #private;
     url: URL;
-    get fileSize(): number;
-    get pageSize(): number;
     constructor(url: URL);
     static create(url: string): Promise<FullDbHttpLayer>;
     checkDB(url: URL): Promise<void>;
     openDb(): Promise<Uint8Array>;
-    getPage(pageNumber: number): Promise<Uint8Array>;
+    getPage(pageNumber: number, _pages?: number): Promise<Uint8Array>;
 }

@@ -1,7 +1,7 @@
 import type { ChunkedDbConfig } from "../HttpRangeVFS.ts";
 import type { BlockProvider } from "./BaseBlockProvider.ts";
 import { LRUCache } from "lru-cache";
-import { ChunkDbHttpLayer, FullDbHttpLayer } from "../HttpLayer";
+import { ChunkDbHttpLayer } from "../HttpLayer";
 
 const MAX_PREDICTIVE_READ_SPEED = 3;
 

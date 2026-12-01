@@ -1,8 +1,45 @@
 export abstract class BaseHttpLayer {
+  #_fileSize?: number;
+  #_pageSize?: number;
+  #_totalDbPages?: number;
+
+  protected set fileSize(fileSize: number) {
+    this.#_fileSize = fileSize;
+  }
+  get fileSize(): number {
+    if (this.#_fileSize === undefined) {
+      throw new Error("File size not properly discoverd");
+    }
+    return this.#_fileSize as number;
+  }
+
+  protected set pageSize(pageSize: number) {
+    this.#_pageSize = pageSize;
+  }
+  get pageSize(): number {
+    if (this.#_pageSize === undefined) {
+      throw new Error("Page size not properly discoverd");
+    }
+    return this.#_pageSize as number;
+  }
+
+  protected set totalDbPages(totalDbPages: number) {
+    this.#_totalDbPages = totalDbPages;
+  }
+  get totalDbPages(): number {
+    if (this.#_totalDbPages === undefined) {
+      throw new Error("Total DB pages not properly discoverd");
+    }
+    return this.#_totalDbPages as number;
+  }
+
   abstract checkDB(url: URL): Promise<void>;
   abstract openDb(): Promise<Uint8Array>;
   // abstract getBlock(index: number, byteLength: number): Promise<Uint8Array>;
-  abstract getPage(pageNumber: number): Promise<Uint8Array>;
+  abstract getPage(
+    pageNumber: number,
+    pages?: number,
+  ): Promise<Uint8Array> | Promise<{ buffer: Uint8Array; totalPages: number }>;
 }
 
 export function normalizeUrl(

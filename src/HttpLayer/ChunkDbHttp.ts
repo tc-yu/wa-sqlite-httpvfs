@@ -17,36 +17,9 @@ import type { ChunkedDbConfig } from "../HttpRangeVFS.ts";
 import { BaseHttpLayer, normalizeUrl } from "./BaseHttp.ts";
 
 export class ChunkDbHttpLayer extends BaseHttpLayer {
-  #_fileSize?: number;
-  #_pageSize?: number;
-  #_totalDbPages?: number;
   // url: URL;
   #dbConfig: ChunkedDbConfig;
   #urlPrefix: string;
-
-  get fileSize(): number {
-    if (this.#_fileSize === undefined) {
-      throw new Error("File size not properly discoverd");
-    }
-
-    return this.#_fileSize as number;
-  }
-
-  get pageSize(): number {
-    if (this.#_pageSize === undefined) {
-      throw new Error("Page size not properly discoverd");
-    }
-
-    return this.#_pageSize as number;
-  }
-
-  get totalDbPages(): number {
-    if (this.#_totalDbPages === undefined) {
-      throw new Error("Total DB pages not properly discoverd");
-    }
-
-    return this.#_totalDbPages as number;
-  }
 
   constructor(dbConfig: ChunkedDbConfig, urlPrefix: string) {
     super();
@@ -107,14 +80,14 @@ export class ChunkDbHttpLayer extends BaseHttpLayer {
     const bytes = new Uint8Array(headerBuf);
     // SQLITE store page size at byte 16-17
     const rawPageSize = (bytes[16] << 8) | bytes[17];
-    this.#_pageSize = rawPageSize;
+    this.pageSize = rawPageSize;
 
     // SQLITE store page count at byte 28-31
     const totalPages =
       (bytes[28] << 24) | (bytes[29] << 16) | (bytes[30] << 8) | bytes[31];
 
-    this.#_totalDbPages = totalPages;
-    this.#_fileSize = totalPages * rawPageSize;
+    this.totalDbPages = totalPages;
+    this.fileSize = totalPages * rawPageSize;
 
     if (totalPages === 0) {
       console.warn(

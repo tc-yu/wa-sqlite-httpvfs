@@ -1,6 +1,6 @@
 import { FacadeVFS as e } from "wa-sqlite/src/FacadeVFS.js";
 import * as t from "wa-sqlite";
-// node_modules/.pnpm/lru-cache@11.5.3/node_modules/lru-cache/dist/esm/browser/index.min.js
+// node_modules/.pnpm/lru-cache@11.5.4/node_modules/lru-cache/dist/esm/browser/index.min.js
 var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object" && performance && typeof performance.now == "function" ? performance : Date, o = () => r.hasSubscribers || i.hasSubscribers, s = /* @__PURE__ */ new Set(), c = typeof process == "object" && process ? process : {}, l = (e, t, n, r) => {
 	typeof c.emitWarning == "function" ? c.emitWarning(e, t, n, r) : console.error(`[${n}] ${t}: ${e}`);
 }, u = (e) => !s.has(e), d = (e) => !!e && e === Math.floor(e) && e > 0 && isFinite(e), f = (e) => d(e) ? e <= 256 ? Uint8Array : e <= 2 ** 16 ? Uint16Array : e <= 2 ** 32 ? Uint32Array : e <= 2 ** 53 - 1 ? p : null : null, p = class extends Array {
@@ -57,7 +57,7 @@ var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object"
 	ignoreFetchAbort;
 	backgroundFetchSize;
 	#c;
-	#l;
+	#l = 0;
 	#u;
 	#d;
 	#f;
@@ -75,30 +75,31 @@ var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object"
 	#w;
 	#T;
 	#E;
+	#D;
 	static unsafeExposeInternals(e) {
 		return {
-			starts: e.#b,
-			ttls: e.#x,
-			autopurgeTimers: e.#S,
-			sizes: e.#y,
-			keyMap: e.#u,
-			keyList: e.#d,
-			valList: e.#f,
-			next: e.#p,
-			prev: e.#m,
+			starts: e.#x,
+			ttls: e.#S,
+			autopurgeTimers: e.#C,
+			sizes: e.#b,
+			keyMap: e.#d,
+			keyList: e.#f,
+			valList: e.#p,
+			next: e.#m,
+			prev: e.#h,
 			get head() {
-				return e.#h;
-			},
-			get tail() {
 				return e.#g;
 			},
-			free: e.#_,
-			isBackgroundFetch: (t) => e.#W(t),
-			backgroundFetch: (t, n, r, i) => e.#U(t, n, r, i),
-			moveToTail: (t) => e.#X(t),
-			indexes: (t) => e.#I(t),
-			rindexes: (t) => e.#L(t),
-			isStale: (t) => e.#j(t)
+			get tail() {
+				return e.#_;
+			},
+			free: e.#v,
+			isBackgroundFetch: (t) => e.#G(t),
+			backgroundFetch: (t, n, r, i) => e.#W(t, n, r, i),
+			moveToTail: (t) => e.#Z(t),
+			indexes: (t) => e.#L(t),
+			rindexes: (t) => e.#R(t),
+			isStale: (t) => e.#M(t)
 		};
 	}
 	get max() {
@@ -108,7 +109,7 @@ var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object"
 		return this.#t;
 	}
 	get calculatedSize() {
-		return this.#l;
+		return this.#u;
 	}
 	get size() {
 		return this.#c;
@@ -130,6 +131,7 @@ var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object"
 	}
 	constructor(t) {
 		let { max: n = 0, ttl: r, ttlResolution: i = 1, ttlAutopurge: o, updateAgeOnGet: c, updateAgeOnHas: p, allowStale: h, dispose: g, onInsert: _, disposeAfter: v, noDisposeOnSet: y, noUpdateTTL: b, maxSize: x = 0, maxEntrySize: S = 0, sizeCalculation: C, fetchMethod: w, memoMethod: T, noDeleteOnFetchRejection: E, noDeleteOnStaleGet: D, allowStaleOnFetchRejection: O, allowStaleOnFetchAbort: k, ignoreFetchAbort: A, backgroundFetchSize: j = 1, perf: M } = t;
+		if (j !== 0 && !d(j)) throw TypeError("backgroundFetchSize must be a nonnegative integer");
 		if (this.backgroundFetchSize = j, M !== void 0 && typeof M?.now != "function") throw TypeError("perf option must have a now() method if specified");
 		if (this.#s = M ?? a, n !== 0 && !d(n)) throw TypeError("max option must be a nonnegative integer");
 		let N = n ? f(n) : Array;
@@ -140,14 +142,14 @@ var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object"
 		}
 		if (T !== void 0 && typeof T != "function") throw TypeError("memoMethod must be a function if defined");
 		if (this.#o = T, w !== void 0 && typeof w != "function") throw TypeError("fetchMethod must be a function if specified");
-		if (this.#a = w, this.#w = !!w, this.#u = /* @__PURE__ */ new Map(), this.#d = Array.from({ length: n }).fill(void 0), this.#f = Array.from({ length: n }).fill(void 0), this.#p = new N(n), this.#m = new N(n), this.#h = 0, this.#g = 0, this.#_ = m.create(n), this.#c = 0, this.#l = 0, typeof g == "function" && (this.#n = g), typeof _ == "function" && (this.#r = _), typeof v == "function" ? (this.#i = v, this.#v = []) : (this.#i = void 0, this.#v = void 0), this.#C = !!this.#n, this.#E = !!this.#r, this.#T = !!this.#i, this.noDisposeOnSet = !!y, this.noUpdateTTL = !!b, this.noDeleteOnFetchRejection = !!E, this.allowStaleOnFetchRejection = !!O, this.allowStaleOnFetchAbort = !!k, this.ignoreFetchAbort = !!A, this.maxEntrySize !== 0) {
+		if (this.#a = w, this.#T = !!w, this.#d = /* @__PURE__ */ new Map(), this.#f = Array.from({ length: n }).fill(void 0), this.#p = Array.from({ length: n }).fill(void 0), this.#m = new N(n), this.#h = new N(n), this.#g = 0, this.#_ = 0, this.#v = m.create(n), this.#c = 0, this.#u = 0, typeof g == "function" && (this.#n = g), typeof _ == "function" && (this.#r = _), typeof v == "function" ? (this.#i = v, this.#y = []) : (this.#i = void 0, this.#y = void 0), this.#w = !!this.#n, this.#D = !!this.#r, this.#E = !!this.#i, this.noDisposeOnSet = !!y, this.noUpdateTTL = !!b, this.noDeleteOnFetchRejection = !!E, this.allowStaleOnFetchRejection = !!O, this.allowStaleOnFetchAbort = !!k, this.ignoreFetchAbort = !!A, this.maxEntrySize !== 0) {
 			if (this.#t !== 0 && !d(this.#t)) throw TypeError("maxSize must be a positive integer if specified");
 			if (!d(this.maxEntrySize)) throw TypeError("maxEntrySize must be a positive integer if specified");
-			this.#M();
+			this.#N();
 		}
 		if (this.allowStale = !!h, this.noDeleteOnStaleGet = !!D, this.updateAgeOnGet = !!c, this.updateAgeOnHas = !!p, this.ttlResolution = d(i) || i === 0 ? i : 1, this.ttlAutopurge = !!o, this.ttl = r || 0, this.ttl) {
 			if (!d(this.ttl)) throw TypeError("ttl must be a positive integer if specified");
-			this.#D();
+			this.#O();
 		}
 		if (this.#e === 0 && this.ttl === 0 && this.#t === 0) throw TypeError("At least one of max, maxSize, or ttl is required");
 		if (!this.ttlAutopurge && !this.#e && !this.#t) {
@@ -156,26 +158,26 @@ var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object"
 		}
 	}
 	getRemainingTTL(e) {
-		return this.#u.has(e) ? 1 / 0 : 0;
+		return this.#d.has(e) ? 1 / 0 : 0;
 	}
-	#D() {
+	#O() {
 		let e = new p(this.#e), t = new p(this.#e);
-		this.#x = e, this.#b = t;
+		this.#S = e, this.#x = t;
 		let n = this.ttlAutopurge ? Array.from({ length: this.#e }) : void 0;
-		this.#S = n, this.#A = (n, i, a = this.#s.now()) => {
+		this.#C = n, this.#j = (n, i, a = this.#s.now()) => {
 			t[n] = i === 0 ? 0 : a, e[n] = i, r(n, i);
-		}, this.#O = (n) => {
+		}, this.#k = (n) => {
 			t[n] = e[n] === 0 ? 0 : this.#s.now(), r(n, e[n]);
 		};
 		let r = this.ttlAutopurge ? (e, t) => {
 			if (n?.[e] && (clearTimeout(n[e]), n[e] = void 0), t && t !== 0 && n) {
-				let i = setTimeout(() => {
-					this.#j(e) ? (this.#Z(this.#d[e], "expire"), n[e] = void 0) : r(e, o(e));
-				}, t + 1);
-				i.unref && i.unref(), n[e] = i;
+				let i = Math.min(t + 1, 0x7fffffff), a = setTimeout(() => {
+					this.#M(e) ? (this.#Q(this.#f[e], "expire"), n[e] = void 0) : r(e, o(e) || 1);
+				}, i);
+				a.unref && a.unref(), n[e] = a;
 			}
 		} : () => {};
-		this.#k = (n, r) => {
+		this.#A = (n, r) => {
 			if (e[r]) {
 				let o = e[r], s = t[r];
 				if (!o || !s) return;
@@ -192,188 +194,205 @@ var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object"
 			return e;
 		};
 		this.getRemainingTTL = (e) => {
-			let t = this.#u.get(e);
+			let t = this.#d.get(e);
 			return t === void 0 ? 0 : o(t);
 		};
 		let o = (n) => {
 			let r = e[n], o = t[n];
 			return !r || !o ? 1 / 0 : r - ((i || a()) - o);
 		};
-		this.#j = (n) => {
+		this.#M = (n) => {
 			let r = t[n], o = e[n];
 			return !!o && !!r && (i || a()) - r > o;
 		};
 	}
-	#O = () => {};
 	#k = () => {};
 	#A = () => {};
-	#j = () => !1;
-	#M() {
+	#j = () => {};
+	#M = () => !1;
+	#N() {
 		let e = new p(this.#e);
-		this.#l = 0, this.#y = e, this.#N = (t) => {
-			this.#l -= e[t], e[t] = 0;
-		}, this.#F = (e, t, n, r) => {
+		this.#u = 0, this.#b = e, this.#P = (t) => {
+			this.#u -= e[t], e[t] = 0;
+		}, this.#I = (e, t, n, r) => {
 			if (!d(n)) {
-				if (this.#W(t)) return this.backgroundFetchSize;
+				if (this.#G(t)) return this.backgroundFetchSize;
 				if (r) {
 					if (typeof r != "function") throw TypeError("sizeCalculation must be a function");
 					if (n = r(t, e), !d(n)) throw TypeError("sizeCalculation return invalid (expect positive integer)");
 				} else throw TypeError("invalid size value (must be positive integer). When maxSize or maxEntrySize is used, sizeCalculation or size must be set.");
 			}
 			return n;
-		}, this.#P = (t, n, r) => {
+		}, this.#F = (t, n, r) => {
 			if (e[t] = n, this.#t) {
 				let n = this.#t - e[t];
-				for (; this.#l > n;) this.#B(!0);
+				for (; this.#u > n;) this.#V(!0);
 			}
-			this.#l += e[t], r && (r.entrySize = n, r.totalCalculatedSize = this.#l);
+			this.#u += e[t], r && (r.entrySize = n, r.totalCalculatedSize = this.#u);
 		};
 	}
-	#N = (e) => {};
-	#P = (e, t, n) => {};
-	#F = (e, t, n, r) => {
+	#P = (e) => {};
+	#F = (e, t, n) => {};
+	#I = (e, t, n, r) => {
 		if (n || r) throw TypeError("cannot set size without setting maxSize or maxEntrySize on cache");
 		return 0;
 	};
-	*#I({ allowStale: e = this.allowStale } = {}) {
-		if (this.#c) for (let t = this.#g; this.#R(t) && ((e || !this.#j(t)) && (yield t), t !== this.#h);) t = this.#m[t];
+	*#L({ allowStale: e = this.allowStale, once: t = !0 } = {}) {
+		if (this.#c) {
+			let n = this.#l, r = [], i;
+			for (let a = this.#_; this.#z(a);) {
+				let o = !1;
+				if (t && (i === void 0 && n !== this.#l && (i = new Set(r)), i === void 0 ? r.push(a) : i.has(a) ? o = !0 : i.add(a)), o || !e && this.#M(a) || (yield a), a === this.#g) break;
+				a = this.#h[a];
+			}
+		}
 	}
-	*#L({ allowStale: e = this.allowStale } = {}) {
-		if (this.#c) for (let t = this.#h; this.#R(t) && ((e || !this.#j(t)) && (yield t), t !== this.#g);) t = this.#p[t];
+	*#R({ allowStale: e = this.allowStale, once: t = !0 } = {}) {
+		if (this.#c) {
+			let n = this.#l, r = [], i;
+			for (let a = this.#g; this.#z(a);) {
+				let o = !1;
+				if (t && (i === void 0 && n !== this.#l && (i = new Set(r)), i === void 0 ? r.push(a) : i.has(a) ? o = !0 : i.add(a)), o || !e && this.#M(a) || (yield a), a === this.#_) break;
+				a = this.#m[a];
+			}
+		}
 	}
-	#R(e) {
-		return e !== void 0 && this.#u.get(this.#d[e]) === e;
+	#z(e) {
+		return e !== void 0 && this.#d.get(this.#f[e]) === e;
 	}
 	*entries() {
-		for (let e of this.#I()) this.#f[e] !== void 0 && this.#d[e] !== void 0 && !this.#W(this.#f[e]) && (yield [this.#d[e], this.#f[e]]);
+		for (let e of this.#L()) this.#p[e] !== void 0 && this.#f[e] !== void 0 && !this.#G(this.#p[e]) && (yield [this.#f[e], this.#p[e]]);
 	}
 	*rentries() {
-		for (let e of this.#L()) this.#f[e] !== void 0 && this.#d[e] !== void 0 && !this.#W(this.#f[e]) && (yield [this.#d[e], this.#f[e]]);
+		for (let e of this.#R()) this.#p[e] !== void 0 && this.#f[e] !== void 0 && !this.#G(this.#p[e]) && (yield [this.#f[e], this.#p[e]]);
 	}
 	*keys() {
-		for (let e of this.#I()) {
-			let t = this.#d[e];
-			t !== void 0 && !this.#W(this.#f[e]) && (yield t);
+		for (let e of this.#L()) {
+			let t = this.#f[e];
+			t !== void 0 && !this.#G(this.#p[e]) && (yield t);
 		}
 	}
 	*rkeys() {
-		for (let e of this.#L()) {
-			let t = this.#d[e];
-			t !== void 0 && !this.#W(this.#f[e]) && (yield t);
+		for (let e of this.#R()) {
+			let t = this.#f[e];
+			t !== void 0 && !this.#G(this.#p[e]) && (yield t);
 		}
 	}
 	*values() {
-		for (let e of this.#I()) this.#f[e] !== void 0 && !this.#W(this.#f[e]) && (yield this.#f[e]);
+		for (let e of this.#L()) this.#p[e] !== void 0 && !this.#G(this.#p[e]) && (yield this.#p[e]);
 	}
 	*rvalues() {
-		for (let e of this.#L()) this.#f[e] !== void 0 && !this.#W(this.#f[e]) && (yield this.#f[e]);
+		for (let e of this.#R()) this.#p[e] !== void 0 && !this.#G(this.#p[e]) && (yield this.#p[e]);
 	}
 	[Symbol.iterator]() {
 		return this.entries();
 	}
 	[Symbol.toStringTag] = "LRUCache";
 	find(e, t = {}) {
-		for (let n of this.#I()) {
-			let r = this.#f[n], i = this.#W(r) ? r.__staleWhileFetching : r;
-			if (i !== void 0 && e(i, this.#d[n], this)) return this.#J(this.#d[n], t);
+		for (let n of this.#L()) {
+			let r = this.#p[n], i = this.#G(r) ? r.__staleWhileFetching : r;
+			if (i !== void 0 && e(i, this.#f[n], this)) return this.#Y(this.#f[n], t);
 		}
 	}
 	forEach(e, t = this) {
-		for (let n of this.#I()) {
-			let r = this.#f[n], i = this.#W(r) ? r.__staleWhileFetching : r;
-			i !== void 0 && e.call(t, i, this.#d[n], this);
+		for (let n of this.#L()) {
+			let r = this.#p[n], i = this.#G(r) ? r.__staleWhileFetching : r;
+			i !== void 0 && e.call(t, i, this.#f[n], this);
 		}
 	}
 	rforEach(e, t = this) {
-		for (let n of this.#L()) {
-			let r = this.#f[n], i = this.#W(r) ? r.__staleWhileFetching : r;
-			i !== void 0 && e.call(t, i, this.#d[n], this);
+		for (let n of this.#R()) {
+			let r = this.#p[n], i = this.#G(r) ? r.__staleWhileFetching : r;
+			i !== void 0 && e.call(t, i, this.#f[n], this);
 		}
 	}
 	purgeStale() {
 		let e = !1;
-		for (let t of this.#L({ allowStale: !0 })) this.#j(t) && (this.#Z(this.#d[t], "expire"), e = !0);
+		for (let t of this.#R({
+			allowStale: !0,
+			once: !1
+		})) this.#M(t) && (this.#Q(this.#f[t], "expire"), e = !0);
 		return e;
 	}
 	info(e) {
-		let t = this.#u.get(e);
+		let t = this.#d.get(e);
 		if (t === void 0) return;
-		let n = this.#f[t], r = this.#W(n) ? n.__staleWhileFetching : n;
+		let n = this.#p[t], r = this.#G(n) ? n.__staleWhileFetching : n;
 		if (r === void 0) return;
 		let i = { value: r };
-		if (this.#x && this.#b) {
-			let e = this.#x[t], n = this.#b[t];
+		if (this.#S && this.#x) {
+			let e = this.#S[t], n = this.#x[t];
 			e && n && (i.ttl = e - (this.#s.now() - n), i.start = Date.now());
 		}
-		return this.#y && (i.size = this.#y[t]), i;
+		return this.#b && (i.size = this.#b[t]), i;
 	}
 	dump() {
 		let e = [];
-		for (let t of this.#I({ allowStale: !0 })) {
-			let n = this.#d[t], r = this.#f[t], i = this.#W(r) ? r.__staleWhileFetching : r;
+		for (let t of this.#L({ allowStale: !0 })) {
+			let n = this.#f[t], r = this.#p[t], i = this.#G(r) ? r.__staleWhileFetching : r;
 			if (i === void 0 || n === void 0) continue;
 			let a = { value: i };
-			if (this.#x && this.#b) {
-				a.ttl = this.#x[t];
-				let e = this.#s.now() - this.#b[t];
+			if (this.#S && this.#x) {
+				a.ttl = this.#S[t];
+				let e = this.#s.now() - this.#x[t];
 				a.start = Math.floor(Date.now() - e);
 			}
-			this.#y && (a.size = this.#y[t]), e.unshift([n, a]);
+			this.#b && (a.size = this.#b[t]), e.unshift([n, a]);
 		}
 		return e;
 	}
 	load(e) {
 		this.clear();
 		for (let [t, n] of e) {
-			if (n.start) {
-				let e = Date.now() - n.start;
-				n.start = this.#s.now() - e;
+			let e = { ...n };
+			if (e.start) {
+				let t = Date.now() - e.start;
+				e.start = this.#s.now() - t;
 			}
-			this.#z(t, n.value, n);
+			this.#B(t, n.value, e);
 		}
 	}
 	set(e, t, n = {}) {
 		let { status: i = r.hasSubscribers ? {} : void 0 } = n;
-		n.status = i, i && (i.op = "set", i.key = e, t !== void 0 && (i.value = t), i.cache = this);
-		let a = this.#z(e, t, n);
+		i && (i.op = "set", i.key = e, t !== void 0 && (i.value = t), i.cache = this);
+		let a = this.#B(e, t, n, void 0, i);
 		return i && r.hasSubscribers && r.publish(i), a;
 	}
-	#z(e, t, n, r) {
-		let { ttl: i = this.ttl, start: a, noDisposeOnSet: o = this.noDisposeOnSet, sizeCalculation: s = this.sizeCalculation, status: c } = n, l = this.#W(t);
-		if (t === void 0) return c && (c.set = "deleted"), this.delete(e), this;
+	#B(e, t, n, r, i = n.status) {
+		let { ttl: a = this.ttl, start: o, noDisposeOnSet: s = this.noDisposeOnSet, sizeCalculation: c = this.sizeCalculation } = n, l = this.#G(t);
+		if (t === void 0) return i && (i.set = "deleted"), this.delete(e), this;
 		let { noUpdateTTL: u = this.noUpdateTTL } = n;
-		c && !l && (c.value = t);
-		let d = this.#F(e, t, n.size || 0, s, c);
-		if (this.maxEntrySize && d > this.maxEntrySize) return this.#Z(e, "set"), c && (c.set = "miss", c.maxEntrySizeExceeded = !0), this;
-		let f = this.#c === 0 ? void 0 : this.#u.get(e);
-		if (f === void 0) f = this.#c === 0 ? this.#g : this.#_.length === 0 ? this.#c === this.#e ? this.#B(!1) : this.#c : this.#_.pop(), this.#d[f] = e, this.#f[f] = t, this.#u.set(e, f), this.#p[this.#g] = f, this.#m[f] = this.#g, this.#g = f, this.#c++, this.#P(f, d, c), c && (c.set = "add"), u = !1, this.#E && !l && this.#r?.(t, e, "add");
+		i && !l && (i.value = t);
+		let d = this.#I(e, t, n.size || 0, c, i);
+		if (this.maxEntrySize && d > this.maxEntrySize) return this.#Q(e, "set"), i && (i.set = "miss", i.maxEntrySizeExceeded = !0), this;
+		let f = this.#c === 0 ? void 0 : this.#d.get(e);
+		if (f === void 0) f = this.#c === 0 ? this.#_ : this.#v.length === 0 ? this.#c === this.#e ? this.#V(!1) : this.#c : this.#v.pop(), this.#f[f] = e, this.#p[f] = t, this.#d.set(e, f), this.#m[this.#_] = f, this.#h[f] = this.#_, this.#_ = f, this.#c++, this.#F(f, d, i), i && (i.set = "add"), u = !1, this.#D && !l && this.#r?.(t, e, "add");
 		else {
-			this.#X(f);
-			let n = this.#f[f];
+			this.#Z(f);
+			let n = this.#p[f];
 			if (t !== n) {
-				if (!o) {
-					if (this.#W(n)) {
-						n !== r && n.__abortController.abort(/* @__PURE__ */ Error("replaced"));
-						let { __staleWhileFetching: i } = n;
-						i !== void 0 && i !== t && (this.#C && this.#n?.(i, e, "set"), this.#T && this.#v?.push([
-							i,
+				if (this.#G(n)) {
+					if (n !== r && n.__abortController.abort(/* @__PURE__ */ Error("replaced")), !s) {
+						let { __staleWhileFetching: r } = n;
+						r !== void 0 && r !== t && (this.#w && this.#n?.(r, e, "set"), this.#E && this.#y?.push([
+							r,
 							e,
 							"set"
 						]));
-					} else this.#C && this.#n?.(n, e, "set"), this.#T && this.#v?.push([
-						n,
-						e,
-						"set"
-					]);
+					}
+				} else s || (this.#w && this.#n?.(n, e, "set"), this.#E && this.#y?.push([
+					n,
+					e,
+					"set"
+				]));
+				if (this.#P(f), this.#F(f, d, i), this.#p[f] = t, !l) {
+					let r = n && this.#G(n) ? n.__staleWhileFetching : n, a = r === void 0 ? "add" : t === r ? "update" : "replace";
+					i && (i.set = a, r !== void 0 && (i.oldValue = r)), this.#D && this.onInsert?.(t, e, a);
 				}
-				if (this.#N(f), this.#P(f, d, c), this.#f[f] = t, !l) {
-					let r = n && this.#W(n) ? n.__staleWhileFetching : n, i = r === void 0 ? "add" : t === r ? "update" : "replace";
-					c && (c.set = i, r !== void 0 && (c.oldValue = r)), this.#E && this.onInsert?.(t, e, i);
-				}
-			} else l || (c && (c.set = "update"), this.#E && this.onInsert?.(t, e, "update"));
+			} else l || (this.#P(f), this.#F(f, d, i), i && (i.set = "update"), this.#D && this.onInsert?.(t, e, "update"));
 		}
-		if (i !== 0 && !this.#x && this.#D(), this.#x && (u || this.#A(f, i, a), c && this.#k(c, f)), !o && this.#T && this.#v) {
-			let e = this.#v, t;
+		if (a !== 0 && !this.#S && this.#O(), this.#S && (u || this.#j(f, a, o), i && this.#A(i, f)), this.#E && this.#y) {
+			let e = this.#y, t;
 			for (; t = e?.shift();) this.#i?.(...t);
 		}
 		return this;
@@ -381,201 +400,212 @@ var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object"
 	pop() {
 		try {
 			for (; this.#c;) {
-				let e = this.#f[this.#h];
-				if (this.#B(!0), this.#W(e)) {
-					if (e.__staleWhileFetching) return e.__staleWhileFetching;
+				let e = this.#p[this.#g];
+				if (this.#V(!0), this.#G(e)) {
+					if (e.__staleWhileFetching !== void 0) return e.__staleWhileFetching;
 				} else if (e !== void 0) return e;
 			}
 		} finally {
-			if (this.#T && this.#v) {
-				let e = this.#v, t;
+			if (this.#E && this.#y) {
+				let e = this.#y, t;
 				for (; t = e?.shift();) this.#i?.(...t);
 			}
 		}
 	}
-	#B(e) {
-		let t = this.#h, n = this.#d[t], r = this.#f[t], i = this.#W(r);
+	#V(e) {
+		let t = this.#g;
+		this.#l++;
+		let n = this.#f[t], r = this.#p[t], i = this.#G(r);
 		i && r.__abortController.abort(/* @__PURE__ */ Error("evicted"));
 		let a = i ? r.__staleWhileFetching : r;
-		return (this.#C || this.#T) && a !== void 0 && (this.#C && this.#n?.(a, n, "evict"), this.#T && this.#v?.push([
+		return (this.#w || this.#E) && a !== void 0 && (this.#w && this.#n?.(a, n, "evict"), this.#E && this.#y?.push([
 			a,
 			n,
 			"evict"
-		])), this.#N(t), this.#S?.[t] && (clearTimeout(this.#S[t]), this.#S[t] = void 0), e && (this.#d[t] = void 0, this.#f[t] = void 0, this.#_.push(t)), this.#c === 1 ? (this.#h = this.#g = 0, this.#_.length = 0) : this.#h = this.#p[t], this.#u.delete(n), this.#c--, t;
+		])), this.#P(t), this.#C?.[t] && (clearTimeout(this.#C[t]), this.#C[t] = void 0), e && (this.#f[t] = void 0, this.#p[t] = void 0, this.#v.push(t)), this.#c === 1 ? (this.#g = this.#_ = 0, this.#v.length = 0) : this.#g = this.#m[t], this.#d.delete(n), this.#c--, t;
 	}
 	has(e, t = {}) {
 		let { status: n = r.hasSubscribers ? {} : void 0 } = t;
-		t.status = n, n && (n.op = "has", n.key = e, n.cache = this);
-		let i = this.#V(e, t);
+		n && (n.op = "has", n.key = e, n.cache = this);
+		let i = this.#H(e, t, n);
 		return r.hasSubscribers && r.publish(n), i;
 	}
-	#V(e, t = {}) {
-		let { updateAgeOnHas: n = this.updateAgeOnHas, status: r } = t, i = this.#u.get(e);
+	#H(e, t = {}, n = t.status) {
+		let { updateAgeOnHas: r = this.updateAgeOnHas } = t, i = this.#d.get(e);
 		if (i !== void 0) {
-			let e = this.#f[i];
-			if (this.#W(e) && e.__staleWhileFetching === void 0) return !1;
-			if (this.#j(i)) r && (r.has = "stale", this.#k(r, i));
-			else return n && this.#O(i), r && (r.has = "hit", this.#k(r, i)), !0;
-		} else r && (r.has = "miss");
+			let e = this.#p[i];
+			if (this.#G(e) && e.__staleWhileFetching === void 0) return !1;
+			if (this.#M(i)) n && (n.has = "stale", this.#A(n, i));
+			else return r && this.#k(i), n && (n.has = "hit", this.#A(n, i)), !0;
+		} else n && (n.has = "miss");
 		return !1;
 	}
 	peek(e, t = {}) {
 		let { status: n = o() ? {} : void 0 } = t;
-		n && (n.op = "peek", n.key = e, n.cache = this), t.status = n;
-		let i = this.#H(e, t);
+		n && (n.op = "peek", n.key = e, n.cache = this);
+		let i = this.#U(e, t, n);
 		return r.hasSubscribers && r.publish(n), i;
 	}
-	#H(e, t) {
-		let { status: n, allowStale: r = this.allowStale } = t, i = this.#u.get(e);
-		if (i === void 0 || !r && this.#j(i)) {
+	#U(e, t, n = t.status) {
+		let { allowStale: r = this.allowStale } = t, i = this.#d.get(e);
+		if (i === void 0 || !r && this.#M(i)) {
 			n && (n.peek = i === void 0 ? "miss" : "stale");
 			return;
 		}
-		let a = this.#f[i], o = this.#W(a) ? a.__staleWhileFetching : a;
+		let a = this.#p[i], o = this.#G(a) ? a.__staleWhileFetching : a;
 		return n && (o === void 0 ? n.peek = "miss" : (n.peek = "hit", n.value = o)), o;
 	}
-	#U(e, t, n, r) {
-		let i = t === void 0 ? void 0 : this.#f[t];
-		if (this.#W(i)) return i;
-		let a = new AbortController(), { signal: o } = n;
-		o?.addEventListener("abort", () => a.abort(o.reason), { signal: a.signal });
-		let s = {
+	#W(e, t, n, r) {
+		let i = t === void 0 ? void 0 : this.#p[t];
+		if (this.#G(i)) return i;
+		let a = new AbortController(), { signal: o } = n, s = () => a.abort(o?.reason), c, l = () => {
+			o?.removeEventListener("abort", s), c && a.signal.removeEventListener("abort", c);
+		};
+		o?.aborted ? a.abort(o.reason) : o?.addEventListener("abort", s);
+		let u = {
 			signal: a.signal,
 			options: n,
 			context: r
-		}, c = (r, i = !1) => {
-			let { aborted: o } = a.signal, c = n.ignoreFetchAbort && r !== void 0, l = n.ignoreFetchAbort || !!(n.allowStaleOnFetchAbort && r !== void 0);
-			if (n.status && (o && !i ? (n.status.fetchAborted = !0, n.status.fetchError = a.signal.reason, c && (n.status.fetchAbortIgnored = !0)) : n.status.fetchResolved = !0), o && !c && !i) return u(a.signal.reason, l);
-			let d = f, p = this.#f[t];
-			return (p === f || p === void 0 && c && i) && (r === void 0 ? d.__staleWhileFetching === void 0 ? this.#Z(e, "fetch") : this.#f[t] = d.__staleWhileFetching : (n.status && (n.status.fetchUpdated = !0), this.#z(e, r, s.options, d))), r;
-		}, l = (e) => (n.status && (n.status.fetchRejected = !0, n.status.fetchError = e), u(e, !1)), u = (r, i) => {
-			let { aborted: o } = a.signal, s = o && n.allowStaleOnFetchAbort, c = s || n.allowStaleOnFetchRejection, l = c || n.noDeleteOnFetchRejection, u = f;
-			if (this.#f[t] === f && (!l || !i && u.__staleWhileFetching === void 0 ? this.#Z(e, "fetch") : s || (this.#f[t] = u.__staleWhileFetching)), c) return n.status && u.__staleWhileFetching !== void 0 && (n.status.returnedStale = !0), u.__staleWhileFetching;
+		}, d = (r, i = !1) => {
+			l();
+			let { aborted: o } = a.signal, s = n.ignoreFetchAbort && r !== void 0, c = n.ignoreFetchAbort || !!(n.allowStaleOnFetchAbort && r !== void 0);
+			if (n.status && (o && !i ? (n.status.fetchAborted = !0, n.status.fetchError = a.signal.reason, s && (n.status.fetchAbortIgnored = !0)) : n.status.fetchResolved = !0), o && !s && !i) return p(a.signal.reason, c);
+			let d = g, f = this.#p[t];
+			return (f === g || f === void 0 && s && i) && (r === void 0 ? d.__staleWhileFetching === void 0 ? this.#Q(e, "fetch") : this.#p[t] = d.__staleWhileFetching : (n.status && (n.status.fetchUpdated = !0), this.#B(e, r, u.options, d))), r;
+		}, f = (e) => (l(), n.status && (n.status.fetchRejected = !0, n.status.fetchError = e), p(e, !1)), p = (r, i) => {
+			let { aborted: o } = a.signal, s = o && n.allowStaleOnFetchAbort, c = s || n.allowStaleOnFetchRejection, l = c || n.noDeleteOnFetchRejection, u = g;
+			if (this.#p[t] === g && (!l || u.__staleWhileFetching === void 0 && !(i && s) ? this.#Q(e, "fetch") : s || (this.#p[t] = u.__staleWhileFetching)), c) return n.status && u.__staleWhileFetching !== void 0 && (n.status.returnedStale = !0), u.__staleWhileFetching;
 			if (u.__returned === u) throw r;
-		}, d = (t, r) => {
-			let o = this.#a?.(e, i, s);
-			a.signal.addEventListener("abort", () => {
-				(!n.ignoreFetchAbort || n.allowStaleOnFetchAbort) && (t(void 0), n.allowStaleOnFetchAbort && (t = (e) => c(e, !0)));
-			}), o && o instanceof Promise ? o.then((e) => t(e === void 0 ? void 0 : e), r) : o !== void 0 && t(o);
+		}, m = () => {
+			if (this.#p[t] !== g) return;
+			let r = g;
+			(n.noDeleteOnFetchRejection || n.allowStaleOnFetchRejection) && r.__staleWhileFetching !== void 0 ? this.#p[t] = r.__staleWhileFetching : this.#Q(e, "fetch");
+		}, h = (t, r) => {
+			let o = this.#a?.(e, i, u);
+			c = () => {
+				l(), (!n.ignoreFetchAbort || n.allowStaleOnFetchAbort) && (t(void 0), n.allowStaleOnFetchAbort && (t = (e) => d(e, !0), r = m));
+			};
+			let s = c;
+			a.signal.addEventListener("abort", s), a.signal.aborted && s(), o && o instanceof Promise ? o.then((e) => t(e === void 0 ? void 0 : e), (e) => r(e)) : t(o === void 0 ? void 0 : o);
 		};
 		n.status && (n.status.fetchDispatched = !0);
-		let f = new Promise(d).then(c, l), p = Object.assign(f, {
+		let g = new Promise(h).then(d, f), _ = Object.assign(g, {
 			__abortController: a,
 			__staleWhileFetching: i,
 			__returned: void 0
 		});
-		return t === void 0 ? (this.#z(e, p, {
-			...s.options,
+		return t === void 0 ? (this.#B(e, _, {
+			...u.options,
 			status: void 0
-		}), t = this.#u.get(e)) : this.#f[t] = p, p;
+		}), t = this.#d.get(e)) : this.#p[t] = _, _;
 	}
-	#W(e) {
-		if (!this.#w) return !1;
+	#G(e) {
+		if (!this.#T) return !1;
 		let t = e;
-		return !!t && t instanceof Promise && t.hasOwnProperty("__staleWhileFetching") && t.__abortController instanceof AbortController;
+		return !!t && t instanceof Promise && Object.hasOwn(t, "__staleWhileFetching") && t.__abortController instanceof AbortController;
 	}
 	fetch(e, t = {}) {
 		let n = i.hasSubscribers, { status: r = o() ? {} : void 0 } = t;
-		t.status = r, r && t.context && (r.context = t.context);
-		let a = this.#G(e, t);
+		r && t.context && (r.context = t.context);
+		let a = this.#K(e, t, r);
 		return r && n && (r.trace = !0, i.tracePromise(() => a, r).catch(() => {})), a;
 	}
-	async #G(e, t = {}) {
-		let { allowStale: n = this.allowStale, updateAgeOnGet: r = this.updateAgeOnGet, noDeleteOnStaleGet: i = this.noDeleteOnStaleGet, ttl: a = this.ttl, noDisposeOnSet: o = this.noDisposeOnSet, size: s = 0, sizeCalculation: c = this.sizeCalculation, noUpdateTTL: l = this.noUpdateTTL, noDeleteOnFetchRejection: u = this.noDeleteOnFetchRejection, allowStaleOnFetchRejection: d = this.allowStaleOnFetchRejection, ignoreFetchAbort: f = this.ignoreFetchAbort, allowStaleOnFetchAbort: p = this.allowStaleOnFetchAbort, context: m, forceRefresh: h = !1, status: g, signal: _ } = t;
-		if (g && (g.op = "fetch", g.key = e, h && (g.forceRefresh = !0), g.cache = this), !this.#w) return g && (g.fetch = "get"), this.#J(e, {
-			allowStale: n,
-			updateAgeOnGet: r,
-			noDeleteOnStaleGet: i,
-			status: g
+	async #K(e, t = {}, n = t.status) {
+		let { allowStale: r = this.allowStale, updateAgeOnGet: i = this.updateAgeOnGet, noDeleteOnStaleGet: a = this.noDeleteOnStaleGet, ttl: o = this.ttl, noDisposeOnSet: s = this.noDisposeOnSet, size: c = 0, sizeCalculation: l = this.sizeCalculation, noUpdateTTL: u = this.noUpdateTTL, noDeleteOnFetchRejection: d = this.noDeleteOnFetchRejection, allowStaleOnFetchRejection: f = this.allowStaleOnFetchRejection, ignoreFetchAbort: p = this.ignoreFetchAbort, allowStaleOnFetchAbort: m = this.allowStaleOnFetchAbort, context: h, forceRefresh: g = !1, signal: _ } = t;
+		if (n && (n.op = "fetch", n.key = e, g && (n.forceRefresh = !0), n.cache = this), !this.#T) return n && (n.fetch = "get"), this.#Y(e, {
+			allowStale: r,
+			updateAgeOnGet: i,
+			noDeleteOnStaleGet: a,
+			status: n
 		});
 		let v = {
-			allowStale: n,
-			updateAgeOnGet: r,
-			noDeleteOnStaleGet: i,
-			ttl: a,
-			noDisposeOnSet: o,
-			size: s,
-			sizeCalculation: c,
-			noUpdateTTL: l,
-			noDeleteOnFetchRejection: u,
-			allowStaleOnFetchRejection: d,
-			allowStaleOnFetchAbort: p,
-			ignoreFetchAbort: f,
-			status: g,
+			allowStale: r,
+			updateAgeOnGet: i,
+			noDeleteOnStaleGet: a,
+			ttl: o,
+			noDisposeOnSet: s,
+			size: c,
+			sizeCalculation: l,
+			noUpdateTTL: u,
+			noDeleteOnFetchRejection: d,
+			allowStaleOnFetchRejection: f,
+			allowStaleOnFetchAbort: m,
+			ignoreFetchAbort: p,
+			status: n,
 			signal: _
-		}, y = this.#u.get(e);
+		}, y = this.#d.get(e);
 		if (y === void 0) {
-			g && (g.fetch = "miss");
-			let t = this.#U(e, y, v, m);
+			n && (n.fetch = "miss");
+			let t = this.#W(e, y, v, h);
 			return t.__returned = t;
 		}
 		{
-			let t = this.#f[y];
-			if (this.#W(t)) {
-				let e = n && t.__staleWhileFetching !== void 0;
-				return g && (g.fetch = "inflight", e && (g.returnedStale = !0)), e ? t.__staleWhileFetching : t.__returned = t;
+			let t = this.#p[y];
+			if (this.#G(t)) {
+				let e = r && t.__staleWhileFetching !== void 0;
+				return n && (n.fetch = "inflight", e && (n.returnedStale = !0)), e ? t.__staleWhileFetching : t.__returned = t;
 			}
-			let i = this.#j(y);
-			if (!h && !i) return g && (g.fetch = "hit"), this.#X(y), r && this.#O(y), g && this.#k(g, y), t;
-			let a = this.#U(e, y, v, m), o = a.__staleWhileFetching !== void 0 && n;
-			return g && (g.fetch = i ? "stale" : "refresh", o && i && (g.returnedStale = !0)), o ? a.__staleWhileFetching : a.__returned = a;
+			let a = this.#M(y);
+			if (!g && !a) return n && (n.fetch = "hit"), this.#Z(y), i && this.#k(y), n && this.#A(n, y), t;
+			let o = this.#W(e, y, v, h), s = o.__staleWhileFetching !== void 0 && r;
+			return n && (n.fetch = a ? "stale" : "refresh", s && a && (n.returnedStale = !0)), s ? o.__staleWhileFetching : o.__returned = o;
 		}
 	}
 	forceFetch(e, t = {}) {
 		let n = i.hasSubscribers, { status: r = o() ? {} : void 0 } = t;
-		t.status = r, r && t.context && (r.context = t.context);
-		let a = this.#K(e, t);
+		r && t.context && (r.context = t.context);
+		let a = this.#q(e, t, r);
 		return r && n && (r.trace = !0, i.tracePromise(() => a, r).catch(() => {})), a;
 	}
-	async #K(e, t = {}) {
-		let n = await this.#G(e, t);
-		if (n === void 0) throw Error("fetch() returned undefined");
-		return n;
+	async #q(e, t = {}, n = t.status) {
+		let r = await this.#K(e, t, n);
+		if (r === void 0) throw Error("fetch() returned undefined");
+		return r;
 	}
 	memo(e, t = {}) {
 		let { status: n = r.hasSubscribers ? {} : void 0 } = t;
-		t.status = n, n && (n.op = "memo", n.key = e, t.context && (n.context = t.context), n.cache = this);
-		let i = this.#q(e, t);
+		n && (n.op = "memo", n.key = e, t.context && (n.context = t.context), n.cache = this);
+		let i = this.#J(e, t, n);
 		return n && (n.value = i), r.hasSubscribers && r.publish(n), i;
 	}
-	#q(e, t = {}) {
-		let n = this.#o;
-		if (!n) throw Error("no memoMethod provided to constructor");
-		let { context: r, status: i, forceRefresh: a, ...o } = t;
-		i && a && (i.forceRefresh = !0);
-		let s = this.#J(e, o), c = a || s === void 0;
-		if (i && (i.memo = c ? "miss" : "hit", c || (i.value = s)), !c) return s;
-		let l = n(e, s, {
-			options: o,
-			context: r
+	#J(e, t = {}, n = t.status) {
+		let r = this.#o;
+		if (!r) throw Error("no memoMethod provided to constructor");
+		let { context: i, status: a = n, forceRefresh: o, ...s } = t;
+		a && o && (a.forceRefresh = !0);
+		let c = this.#Y(e, s), l = o || c === void 0;
+		if (a && (a.memo = l ? "miss" : "hit", l || (a.value = c)), !l) return c;
+		let u = r(e, c, {
+			options: s,
+			context: i
 		});
-		return i && (i.value = l), this.#z(e, l, o), l;
+		return a && (a.value = u), this.#B(e, u, s), u;
 	}
 	get(e, t = {}) {
 		let { status: n = r.hasSubscribers ? {} : void 0 } = t;
-		t.status = n, n && (n.op = "get", n.key = e, n.cache = this);
-		let i = this.#J(e, t);
+		n && (n.op = "get", n.key = e, n.cache = this);
+		let i = this.#Y(e, t, n);
 		return n && (i !== void 0 && (n.value = i), r.hasSubscribers && r.publish(n)), i;
 	}
-	#J(e, t = {}) {
-		let { allowStale: n = this.allowStale, updateAgeOnGet: r = this.updateAgeOnGet, noDeleteOnStaleGet: i = this.noDeleteOnStaleGet, status: a } = t, o = this.#u.get(e);
+	#Y(e, t = {}, n = t.status) {
+		let { allowStale: r = this.allowStale, updateAgeOnGet: i = this.updateAgeOnGet, noDeleteOnStaleGet: a = this.noDeleteOnStaleGet } = t, o = this.#d.get(e);
 		if (o === void 0) {
-			a && (a.get = "miss");
+			n && (n.get = "miss");
 			return;
 		}
-		let s = this.#f[o], c = this.#W(s);
-		return a && this.#k(a, o), this.#j(o) ? c ? (a && (a.get = "stale-fetching"), n && s.__staleWhileFetching !== void 0 ? (a && (a.returnedStale = !0), s.__staleWhileFetching) : void 0) : (i || this.#Z(e, "expire"), a && (a.get = "stale"), n ? (a && (a.returnedStale = !0), s) : void 0) : (a && (a.get = c ? "fetching" : "hit"), this.#X(o), r && this.#O(o), c ? s.__staleWhileFetching : s);
+		let s = this.#p[o], c = this.#G(s);
+		return n && this.#A(n, o), this.#M(o) ? c ? (n && (n.get = "stale-fetching"), r && s.__staleWhileFetching !== void 0 ? (n && (n.returnedStale = !0), s.__staleWhileFetching) : void 0) : (a || this.#Q(e, "expire"), n && (n.get = "stale"), r ? (n && (n.returnedStale = !0), s) : void 0) : (n && (n.get = c ? "fetching" : "hit"), this.#Z(o), i && this.#k(o), c ? s.__staleWhileFetching : s);
 	}
-	#Y(e, t) {
-		this.#m[t] = e, this.#p[e] = t;
+	#X(e, t) {
+		this.#h[t] = e, this.#m[e] = t;
 	}
-	#X(e) {
-		e !== this.#g && (e === this.#h ? this.#h = this.#p[e] : this.#Y(this.#m[e], this.#p[e]), this.#Y(this.#g, e), this.#g = e);
+	#Z(e) {
+		e !== this.#_ && (this.#l++, e === this.#g ? this.#g = this.#m[e] : this.#X(this.#h[e], this.#m[e]), this.#X(this.#_, e), this.#_ = e);
 	}
 	delete(e) {
-		return this.#Z(e, "delete");
+		return this.#Q(e, "delete");
 	}
-	#Z(e, t) {
+	#Q(e, t) {
 		r.hasSubscribers && r.publish({
 			op: "delete",
 			delete: t,
@@ -584,63 +614,92 @@ var n = { hasSubscribers: !1 }, r = n, i = n, a = typeof performance == "object"
 		});
 		let n = !1;
 		if (this.#c !== 0) {
-			let r = this.#u.get(e);
+			let r = this.#d.get(e);
 			if (r !== void 0) {
-				if (this.#S?.[r] && (clearTimeout(this.#S[r]), this.#S[r] = void 0), n = !0, this.#c === 1) this.#Q(t);
+				if (this.#C?.[r] && (clearTimeout(this.#C[r]), this.#C[r] = void 0), n = !0, this.#l++, this.#c === 1) this.#$(t);
 				else {
-					this.#N(r);
-					let n = this.#f[r];
-					if (this.#W(n) ? n.__abortController.abort(/* @__PURE__ */ Error("deleted")) : (this.#C || this.#T) && (this.#C && this.#n?.(n, e, t), this.#T && this.#v?.push([
-						n,
+					this.#P(r);
+					let n = this.#p[r], i = this.#G(n);
+					i && n.__abortController.abort(/* @__PURE__ */ Error("deleted"));
+					let a = i ? n.__staleWhileFetching : n;
+					if (a !== void 0 && (this.#w || this.#E) && (this.#w && this.#n?.(a, e, t), this.#E && this.#y?.push([
+						a,
 						e,
 						t
-					])), this.#u.delete(e), this.#d[r] = void 0, this.#f[r] = void 0, r === this.#g) this.#g = this.#m[r];
-					else if (r === this.#h) this.#h = this.#p[r];
+					])), this.#d.delete(e), this.#f[r] = void 0, this.#p[r] = void 0, r === this.#_) this.#_ = this.#h[r];
+					else if (r === this.#g) this.#g = this.#m[r];
 					else {
-						let e = this.#m[r];
-						this.#p[e] = this.#p[r];
-						let t = this.#p[r];
-						this.#m[t] = this.#m[r];
+						let e = this.#h[r];
+						this.#m[e] = this.#m[r];
+						let t = this.#m[r];
+						this.#h[t] = this.#h[r];
 					}
-					this.#c--, this.#_.push(r);
+					this.#c--, this.#v.push(r);
 				}
 			}
 		}
-		if (this.#T && this.#v?.length) {
-			let e = this.#v, t;
+		if (this.#E && this.#y?.length) {
+			let e = this.#y, t;
 			for (; t = e?.shift();) this.#i?.(...t);
 		}
 		return n;
 	}
 	clear() {
-		return this.#Q("delete");
+		return this.#$("delete");
 	}
-	#Q(e) {
-		for (let t of this.#L({ allowStale: !0 })) {
-			let n = this.#f[t];
-			if (this.#W(n)) n.__abortController.abort(/* @__PURE__ */ Error("deleted"));
-			else {
-				let r = this.#d[t];
-				this.#C && this.#n?.(n, r, e), this.#T && this.#v?.push([
+	#$(e) {
+		this.#l++;
+		for (let t of this.#R({ allowStale: !0 })) {
+			let n = this.#p[t], r = this.#G(n);
+			r && n.__abortController.abort(/* @__PURE__ */ Error("deleted"));
+			let i = r ? n.__staleWhileFetching : n;
+			if (i !== void 0) {
+				let n = this.#f[t];
+				this.#w && this.#n?.(i, n, e), this.#E && this.#y?.push([
+					i,
 					n,
-					r,
 					e
 				]);
 			}
 		}
-		if (this.#u.clear(), this.#f.fill(void 0), this.#d.fill(void 0), this.#x && this.#b) {
-			this.#x.fill(0), this.#b.fill(0);
-			for (let e of this.#S ?? []) e !== void 0 && clearTimeout(e);
-			this.#S?.fill(void 0);
+		if (this.#d.clear(), this.#p.fill(void 0), this.#f.fill(void 0), this.#S && this.#x) {
+			this.#S.fill(0), this.#x.fill(0);
+			for (let e of this.#C ?? []) e !== void 0 && clearTimeout(e);
+			this.#C?.fill(void 0);
 		}
-		if (this.#y && this.#y.fill(0), this.#h = 0, this.#g = 0, this.#_.length = 0, this.#l = 0, this.#c = 0, this.#T && this.#v) {
-			let e = this.#v, t;
+		if (this.#b && this.#b.fill(0), this.#g = 0, this.#_ = 0, this.#v.length = 0, this.#u = 0, this.#c = 0, this.#E && this.#y) {
+			let e = this.#y, t;
 			for (; t = e?.shift();) this.#i?.(...t);
 		}
 	}
-}, g = class {};
+}, g = class {
+	#e;
+	#t;
+	#n;
+	set fileSize(e) {
+		this.#e = e;
+	}
+	get fileSize() {
+		if (this.#e === void 0) throw Error("File size not properly discoverd");
+		return this.#e;
+	}
+	set pageSize(e) {
+		this.#t = e;
+	}
+	get pageSize() {
+		if (this.#t === void 0) throw Error("Page size not properly discoverd");
+		return this.#t;
+	}
+	set totalDbPages(e) {
+		this.#n = e;
+	}
+	get totalDbPages() {
+		if (this.#n === void 0) throw Error("Total DB pages not properly discoverd");
+		return this.#n;
+	}
+};
 function _(e, t = globalThis.location?.origin) {
-	if (!e.trim()) throw Error("URL input must not be empty.");
+	if (!e || !e.trim()) throw Error("URL input must not be empty.");
 	try {
 		return new URL(e);
 	} catch {}
@@ -664,17 +723,7 @@ function _(e, t = globalThis.location?.origin) {
 * SPDX-License-Identifier: BSD-3-Clause AND Apache-2.0
 */
 var v = class e extends g {
-	#e;
-	#t;
 	url;
-	get fileSize() {
-		if (this.#e === void 0) throw Error("File size not properly discoverd");
-		return this.#e;
-	}
-	get pageSize() {
-		if (this.#t === void 0) throw Error("Page size not properly discoverd");
-		return this.#t;
-	}
 	constructor(e) {
 		super(), this.url = e;
 	}
@@ -686,24 +735,22 @@ var v = class e extends g {
 		let t = await fetch(e, { method: "HEAD" });
 		if (!(t.status >= 200 && t.status < 300 || t.status === 304)) throw Error("Couldn't load " + e + ". Status: " + t.status);
 		let n = t.headers.get("content-length"), r = n ? parseInt(n, 10) : 0;
-		this.#e = r;
+		this.fileSize = r;
 	}
 	async openDb() {
 		let e = this.url, t = await (await fetch(e, { headers: { Range: "bytes=0-99" } })).arrayBuffer(), n = new Uint8Array(t), r = n[16] << 8 | n[17];
-		this.#t = r;
+		this.pageSize = r;
 		let i = n[28] << 24 | n[29] << 16 | n[30] << 8 | n[31];
-		return this.#e = i * r, i === 0 ? console.warn("in-header database size is 0, this db is likely a pre-3.7.0 SQLite DB, consider populating headers with a newer version of SQLite") : r * i !== this.fileSize && console.warn("Page count * page size not matching remote content-length, consider checking DB integrity, using remote content-length as filesize"), n;
+		return this.fileSize = i * r, this.totalDbPages = i, i === 0 ? console.warn("in-header database size is 0, this db is likely a pre-3.7.0 SQLite DB, consider populating headers with a newer version of SQLite") : r * i !== this.fileSize && console.warn("Page count * page size not matching remote content-length, consider checking DB integrity, using remote content-length as filesize"), n;
 	}
-	async getPage(e) {
-		let t = e * this.pageSize, n = t + this.pageSize - 1, r = await (await fetch(this.url, { headers: { Range: `bytes=${t}-${n}` } })).arrayBuffer();
-		return new Uint8Array(r, 0, this.pageSize);
+	async getPage(e, t = 1) {
+		let n = e * this.pageSize, r = n + this.pageSize - 1, i = await (await fetch(this.url, { headers: { Range: `bytes=${n}-${r}` } })).arrayBuffer();
+		return new Uint8Array(i, 0, this.pageSize);
 	}
 }, y = class e extends g {
 	#e;
 	#t;
-	#n;
-	#r;
-	get fileSize() {
+	constructor(e, t) {
 		/*!
 		* Copyright (c) 2026 T.C YU
 		* Licensed under the BSD-3-Clause License.
@@ -718,15 +765,7 @@ var v = class e extends g {
 		*
 		* SPDX-License-Identifier: BSD-3-Clause AND Apache-2.0
 		*/
-		if (this.#e === void 0) throw Error("File size not properly discoverd");
-		return this.#e;
-	}
-	get pageSize() {
-		if (this.#t === void 0) throw Error("Page size not properly discoverd");
-		return this.#t;
-	}
-	constructor(e, t) {
-		super(), this.#n = e, this.#r = t;
+		super(), this.#e = e, this.#t = t;
 	}
 	static async create(t) {
 		let n = _(t.urlPrefix).href, r = new e(t, n), i = new URL(`${n}${"0".repeat(t.suffixLength)}`);
@@ -736,23 +775,70 @@ var v = class e extends g {
 		let t = await fetch(e, { method: "HEAD" });
 		if (!(t.status >= 200 && t.status < 300 || t.status === 304)) throw Error("Couldn't load " + e + ". Status: " + t.status);
 		let n = t.headers.get("content-length"), r = n ? parseInt(n, 10) : 0;
-		r !== this.#n.serverChunkSize && (console.warn(`Remote file size is ${r}, not matching provided serverChunkSize: ${this.#n.serverChunkSize}, using discovered value instead`), this.#n.serverChunkSize = r);
+		r !== this.#e.serverChunkSize && (console.warn(`Remote file size is ${r}, not matching provided serverChunkSize: ${this.#e.serverChunkSize}, using discovered value instead`), this.#e.serverChunkSize = r);
 	}
 	async openDb() {
-		let e = new URL(`${this.#r}${"0".repeat(this.#n.suffixLength)}`), t = await (await fetch(e, { headers: { Range: "bytes=0-99" } })).arrayBuffer(), n = new Uint8Array(t), r = n[16] << 8 | n[17];
-		this.#t = r;
+		let e = new URL(`${this.#t}${"0".repeat(this.#e.suffixLength)}`), t = await (await fetch(e, { headers: { Range: "bytes=0-99" } })).arrayBuffer(), n = new Uint8Array(t), r = n[16] << 8 | n[17];
+		this.pageSize = r;
 		let i = n[28] << 24 | n[29] << 16 | n[30] << 8 | n[31];
-		return this.#e = i * r, i === 0 ? console.warn("in-header database size is 0, this db is likely a pre-3.7.0 SQLite DB, consider populating headers with a newer version of SQLite") : r * i !== this.fileSize && console.warn("Page count * page size not matching remote content-length, consider checking DB integrity, using remote content-length as filesize"), n;
+		return this.totalDbPages = i, this.fileSize = i * r, i === 0 ? console.warn("in-header database size is 0, this db is likely a pre-3.7.0 SQLite DB, consider populating headers with a newer version of SQLite") : r * i !== this.fileSize && console.warn("Page count * page size not matching remote content-length, consider checking DB integrity, using remote content-length as filesize"), n;
 	}
 	computeUrl(e) {
-		let t = this.#n.serverChunkSize / this.pageSize, n = Math.floor(e / t), r = String(n).padStart(this.#n.suffixLength, "0");
-		return new URL(`${this.#r}${r}`);
+		let t = this.#e.serverChunkSize / this.pageSize, n = Math.floor(e / t), r = String(n).padStart(this.#e.suffixLength, "0");
+		return new URL(`${this.#t}${r}`);
 	}
-	async getPage(e) {
-		let t = e * this.pageSize % this.#n.serverChunkSize, n = t + this.pageSize - 1, r = await (await fetch(this.computeUrl(e), { headers: { Range: `bytes=${t}-${n}` } })).arrayBuffer();
-		return new Uint8Array(r, 0, this.pageSize);
+	async getPage(e, t = 1) {
+		let n = e * this.pageSize % this.#e.serverChunkSize, r = (this.#e.serverChunkSize - n) / this.pageSize, i = Math.min(t, this.totalDbPages - e, r), a = n + i * this.pageSize - 1;
+		console.log(n, a);
+		let o = await (await fetch(this.computeUrl(e), { headers: { Range: `bytes=${n}-${a}` } })).arrayBuffer();
+		return {
+			buffer: new Uint8Array(o, 0, this.pageSize * i),
+			totalPages: i
+		};
 	}
 }, b = class e {
+	#e;
+	#t;
+	#n;
+	constructor(e) {
+		let t = {
+			max: 500,
+			ttl: 3e5,
+			allowStale: !1,
+			updateAgeOnGet: !0,
+			updateAgeOnHas: !1
+		};
+		this.#e = new h(t), this.#t = new h({
+			max: 3,
+			ttl: 3e5
+		}), this.#n = e;
+	}
+	static async create(t) {
+		let n = await y.create(t);
+		return new e(n);
+	}
+	get fileSize() {
+		return this.#n.fileSize;
+	}
+	get pageSize() {
+		return this.#n.pageSize;
+	}
+	async openDb() {
+		await this.#n.openDb();
+	}
+	async getBlock(e, t) {
+		let n = Math.floor(e / this.pageSize), r = e % this.pageSize, i = this.#e.get(n);
+		if (i !== void 0) return i.subarray(r, r + t);
+		{
+			let e = this.#t.get(n);
+			console.log(e);
+			let i = e === void 0 ? 0 : Math.min(e, 2), a = 2 ** i, { buffer: o, totalPages: s } = await this.#n.getPage(n, a);
+			console.log(`This page: ${n}, Next page: ${n + s}`), s === a && this.#t.set(n + s, Math.min(2, i + 1)), console.log(this.#t.get(n + s));
+			for (let e = 0; e < s; e++) this.#e.set(n + e, o.subarray(this.pageSize * e, this.pageSize * (e + 1)));
+			return o.subarray(r, r + t);
+		}
+	}
+}, x = class e {
 	#e;
 	#t;
 	constructor(e) {
@@ -766,14 +852,8 @@ var v = class e extends g {
 		this.#e = new h(t), this.#t = e;
 	}
 	static async create(t) {
-		if (t.serverMode === "full") {
-			let n = t.url, r = await v.create(n);
-			return new e(r);
-		}
-		{
-			let n = await y.create(t);
-			return new e(n);
-		}
+		let n = t.url, r = await v.create(n);
+		return new e(r);
 	}
 	get fileSize() {
 		return this.#t.fileSize;
@@ -792,7 +872,7 @@ var v = class e extends g {
 			return this.#e.set(n, i), t === this.pageSize ? i : i.subarray(e, r + t);
 		}
 	}
-}, x = class n extends e {
+}, S = class n extends e {
 	mapIdToFile = /* @__PURE__ */ new Map();
 	static async create(e, t, r) {
 		/*!
@@ -805,7 +885,7 @@ var v = class e extends g {
 		*
 		* SPDX-License-Identifier: BSD-3-Clause AND MIT
 		*/
-		let i = await b.create(r), a = new n(e, t, i);
+		let i = r.serverMode === "full" ? await x.create(r) : await b.create(r), a = new n(e, t, i);
 		return await a.isReady(), a;
 	}
 	#e;
@@ -844,4 +924,4 @@ var v = class e extends g {
 		return (e.endsWith("-journal") || e.endsWith("-wal") || n === t.SQLITE_ACCESS_READWRITE) && r.setInt32(0, 0, !0), t.SQLITE_OK;
 	}
 };
-export { g as BaseHttpLayer, y as ChunkDbHttpLayer, v as FullDbHttpLayer, x as HttpRangeVFS };
+export { g as BaseHttpLayer, y as ChunkDbHttpLayer, v as FullDbHttpLayer, S as HttpRangeVFS };

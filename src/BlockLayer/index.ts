@@ -1,6 +1,6 @@
 import type { FullDbConfig } from "../HttpRangeVFS.ts";
 import { LRUCache } from "lru-cache";
-import { ChunkDbHttpLayer, FullDbHttpLayer } from "../HttpLayer";
+import { FullDbHttpLayer } from "../HttpLayer";
 
 export { SimpleChunkBlockProvider } from "./ChunkBlockProvider.ts";
 

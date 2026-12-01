@@ -1,5 +1,6 @@
-import type { DbConfig } from "../HttpRangeVFS.ts";
-import { ChunkDbHttpLayer, FullDbHttpLayer } from "../HttpLayer";
+import type { FullDbConfig } from "../HttpRangeVFS.ts";
+import { FullDbHttpLayer } from "../HttpLayer";
+export { SimpleChunkBlockProvider } from "./ChunkBlockProvider.ts";
 /**
  * Middle layer to receive block read request from VFS and create http
  * query or fetch from cache
@@ -10,8 +11,8 @@ export interface BlockProvider {
 }
 export declare class SimpleBlockProvider implements BlockProvider {
     #private;
-    constructor(httpLayer: FullDbHttpLayer | ChunkDbHttpLayer);
-    static create(dbConfig: DbConfig): Promise<SimpleBlockProvider>;
+    constructor(httpLayer: FullDbHttpLayer);
+    static create(dbConfig: FullDbConfig): Promise<SimpleBlockProvider>;
     get fileSize(): number;
     get pageSize(): number;
     openDb(): Promise<void>;
