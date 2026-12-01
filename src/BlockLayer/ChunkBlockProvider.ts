@@ -30,6 +30,8 @@ export class SimpleChunkBlockProvider implements BlockProvider {
     };
 
     this.#cache = new LRUCache(options);
+
+    // For implementing the predictive read like sql.js-httpvfs
     this.#predictiveReadHead = new LRUCache({
       max: 3,
       ttl: 1000 * 60 * 5,

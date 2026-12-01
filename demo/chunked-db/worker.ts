@@ -1,8 +1,8 @@
 // import SQLiteESMFactory from "../../vendor/wa-sqlite/dist/wa-sqlite-async.mjs";
 import SQLiteESMFactory from "wa-sqlite/dist/wa-sqlite-async.mjs";
 import * as SQLite from "wa-sqlite";
-import { HttpRangeVFS } from "../../src/HttpRangeVFS.ts";
-// import { HttpRangeVFS } from "../../dist/";
+// import { HttpRangeVFS } from "../../src/HttpRangeVFS.ts";
+import { HttpRangeVFS } from "../../dist/";
 let sqlite3: SQLiteAPI;
 let db: number;
 

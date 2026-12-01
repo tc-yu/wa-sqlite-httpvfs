@@ -3,11 +3,28 @@
   "private": true,
   "version": "0.0.1",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./HttpLayer": {
+      "types": "./dist/HttpLayer/index.d.ts",
+      "import": "./dist/HttpLayer/index.js"
+    },
+    "./BlockLayer": {
+      "types": "./dist/BlockLayer/index.d.ts",
+      "import": "./dist/BlockLayer/index.js"
+    }
+  },
+  "sideEffects": false,
   "license": "BSD-3-Clause",
   "files": [
     "ACKNOWLEDGMENTS.md",
     "Third-Party-License",
-    "dist/*"
+    "dist"
   ],
   "bin": {
     "prepare_db": "dist/prepareDb.js"

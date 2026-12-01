@@ -9,18 +9,19 @@ export default defineConfig({
         lib: {
           entry: {
             index: resolve(import.meta.dirname, "src/index.ts"),
-            HttpHelper: resolve(import.meta.dirname, "src/HttpHelper.ts"),
           },
           formats: ["es"],
         },
         rolldownOptions: {
           output: {
+            preserveModules: true,
+            preserveModulesRoot: resolve(import.meta.dirname, "src"),
             comments: {
               legal: true,
               jsdoc: false,
             },
           },
-          external: [/^wa-sqlite($|\/)/],
+          external: [/^wa-sqlite($|\/)/, /^lru-cache($|\/)/],
         },
       },
     },
